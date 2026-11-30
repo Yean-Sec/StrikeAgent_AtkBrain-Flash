@@ -9,13 +9,13 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ..config import settings
-from atkbrain_native import msg
+from ..i18n.strings import msg
 from .bootstrap import (
     login_required,
     write_bootstrap_secret,
 )
 from .cookies import apply_session_cookie, clear_session_cookie
-from atkbrain_native import (
+from .crypto import (
     decrypt_password_blob,
     dummy_verify,
     hash_password,
@@ -24,7 +24,7 @@ from atkbrain_native import (
     verify_password,
 )
 from .gate import auth_ok, client_ip, origin_ok, session_from_request
-from atkbrain_native import generate_bootstrap_password, password_policy_code
+from .password_policy import generate_bootstrap_password, password_policy_code
 from .rate import assert_not_locked, clear_fails, record_login_fail
 from .store import (
     consume_bootstrap_login,

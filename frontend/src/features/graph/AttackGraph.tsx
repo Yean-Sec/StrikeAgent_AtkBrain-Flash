@@ -1070,9 +1070,7 @@ export function AttackGraph({ graph, onSelect, selectedKey, onClear }: { graph: 
           <div className="node-popover-type">
             {graphNodeTypeLabel(selectedData)}
             {" · "}
-            <span className="node-popover-sev" style={{ color: severityColor[graphNodeDisplaySeverity(selectedData)] || "var(--body)" }}>
-              {severityLabel(graphNodeDisplaySeverity(selectedData)) || graphNodeDisplaySeverity(selectedData)}
-            </span>
+            {severityLabel(graphNodeDisplaySeverity(selectedData)) || graphNodeDisplaySeverity(selectedData)}
             {selectedData.status ? ` · ${selectedData.status}` : ""}
             {showsShellStar(selectedData) ? " · GETSHELL / RCE" : ""}
           </div>

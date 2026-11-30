@@ -5,9 +5,9 @@ import asyncio
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from atkbrain_native import hunt_manager as manager
+from ..engine.scheduler import manager
 from ..events import bus, emit
-import atkbrain_native as gstore
+from ..graph import store as gstore
 
 ws_router = APIRouter()
 
@@ -30,7 +30,7 @@ async def project_ws(ws: WebSocket, pid: str):
     await ws.accept()
     q = bus.subscribe(pid)
     try:
-        graph = gstore.get_graph(pid)
+        graph = await gstore.get_graph(pid)
         await ws.send_json({
             "type": "snapshot",
             "payload": graph,
@@ -56,26 +56,26 @@ async def project_ws(ws: WebSocket, pid: str):
                     await emit(pid, "steer", {"content": content, "queued": ok, "from": "chat"})
             elif mtype == "start":
                 if not manager.is_running(pid):
-                    from atkbrain_native import ensure_project_target_safe
+                    from ..projects import ensure_project_target_safe
                     from .. import benchmark as bmk
                     try:
-                        ensure_project_target_safe(pid)
+                        await ensure_project_target_safe(pid)
                     except ValueError as e:
                         await emit(pid, "log", {"level": "error", "message": str(e)})
                         continue
-                    from atkbrain_native import get_project
-                    p = get_project(pid)
+                    from ..projects import get_project
+                    p = await get_project(pid)
                     refuse = await bmk.gate_start_against_closed_env(p)
                     if refuse:
                         await emit(pid, "log", {"level": "warn", "message": refuse})
                         continue
-                    from atkbrain_native import llm_api_key_configured, llm_key_missing_message
+                    from ..agents.pi_runtime import llm_api_key_configured, llm_key_missing_message
                     if not llm_api_key_configured():
                         await emit(pid, "log", {"level": "error", "message": llm_key_missing_message()})
                         continue
                     manager.start(pid, hard_restart=bool(msg.get("confirm_restart")))
             elif mtype == "stop":
-                manager.halt(pid)
+                await manager.halt(pid)
             elif mtype == "ping":
                 await ws.send_json({"type": "pong"})
 
